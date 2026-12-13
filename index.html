@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b18">
+<title>KEIL STORE — Receipt Maker</title>
+<style>
+:root{--bg:#090b18;--panel:#11152a;--line:#292d4c;--purple:#8050ff;--text:#f4f2ff;--muted:#aaa8c8}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#24134b 0,transparent 32%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;padding:22px}
+.wrap{max-width:1100px;margin:auto}
+header{text-align:center;margin:8px 0 24px}
+.brand{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:2px}.brand span{color:#a78bfa}
+.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,.9fr);gap:20px;align-items:start}
+.panel{background:linear-gradient(145deg,#151a32,#0e1122);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0005}
+h2{font-size:17px;margin:0 0 18px}
+label{display:block;color:#c9c4e8;font-size:12px;font-weight:700;margin:13px 0 6px}
+input,select{width:100%;background:#0b0e1d;border:1px solid #34385d;color:white;padding:12px 13px;border-radius:10px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#9b7aff;box-shadow:0 0 0 3px #8050ff22}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{width:100%;border:0;border-radius:11px;padding:14px;font-size:14px;font-weight:800;cursor:pointer;margin-top:14px}
+.primary{background:linear-gradient(90deg,#7138ed,#9b70ff);color:white}
+.secondary{background:transparent;border:1px solid #9b70ff;color:white}
+.note{font-size:11px;color:#aaa8c8;line-height:1.5;margin:12px 2px 0}
+.preview{background:#d8d8d8;border-radius:16px;padding:18px;display:flex;justify-content:center;overflow:auto}
+.paper{width:100%;max-width:390px;background:#fff;color:#111;padding:25px 22px 24px;font-family:"Courier New",monospace;box-shadow:0 10px 30px #0003;position:relative}
+.paper:before,.paper:after{content:"";display:block;height:9px;background:linear-gradient(135deg,transparent 7px,#fff 0) 0 0/14px 9px repeat-x;position:absolute;left:0;right:0}
+.paper:before{top:-8px;transform:rotate(180deg)}.paper:after{bottom:-8px}
+.p-brand{text-align:center;font-family:Arial,sans-serif;font-weight:900;font-size:25px;letter-spacing:1px}
+.p-brand span{display:block;font-size:10px;letter-spacing:3px;margin-top:3px}
+.p-title{text-align:center;font-weight:bold;font-size:18px;margin:17px 0 5px}
+.p-center{text-align:center;font-size:11px;line-height:1.5}
+.dash{border-top:2px dashed #222;margin:13px 0}
+.rowline{display:grid;grid-template-columns:105px 10px 1fr;gap:4px;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.rowline b{font-weight:bold}
+.total{font-weight:bold;font-size:13px}
+.status{text-align:center;border:1.5px solid #111;padding:11px 6px;margin-top:13px;font-family:Arial,sans-serif}
+.status strong{display:block;font-size:15px}.status small{font-size:10px}
+.footer{text-align:center;font-size:10px;line-height:1.5;margin-top:14px}
+.stamp{font-size:9px;text-align:center;color:#555;margin-top:10px}
+@media(max-width:760px){body{padding:14px}.layout{grid-template-columns:1fr}.panel{padding:16px}.preview{padding:15px}.paper{max-width:360px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">KEIL <span>STORE</span></div><div class="sub">RECEIPT MAKER · BUAT NOTA PEMBELIAN</div></header>
+<div class="layout">
+<section class="panel">
+<h2>✦ Detail transaksi</h2>
+<label>Pay To / Penerima</label><input id="payto" value="KEIL STORE" maxlength="45">
+<label>Nama buyer</label><input id="buyer" placeholder="Nama pembeli" value="Nama Buyer">
+<label>Produk / Keterangan</label><input id="product" placeholder="Nama produk" value="Nama Produk">
+<div class="grid">
+<div><label>Nominal (Rp)</label><input id="amount" type="number" min="0" value="25000"></div>
+<div><label>Metode pembayaran</label><select id="method"><option>QRIS</option><option>DANA</option><option>GoPay</option><option>OVO</option><option>Transfer Bank</option><option> ShopeePay</option><option>Tunai</option><option>Lainnya</option></select></div>
+</div>
+<div class="grid">
+<div><label>Tanggal</label><input id="date" type="date"></div>
+<div><label>Jam</label><input id="time" type="time"></div>
+</div>
+<label>Nomor transaksi</label><input id="trx" value="KL-000001" maxlength="35">
+<label>Status pembayaran</label><select id="status"><option value="Menunggu verifikasi">Menunggu verifikasi</option><option value="Berhasil — diverifikasi penjual">Berhasil — diverifikasi penjual</option><option value="Dibatalkan">Dibatalkan</option></select>
+<button class="primary" id="generate">GENERATE NOTA</button>
+<button class="secondary" id="download">↓ DOWNLOAD PNG</button>
+<p class="note">Gunakan status “Berhasil” hanya setelah pembayaran benar-benar diterima dan diperiksa. Nota ini adalah bukti pembelian dari toko, bukan bukti transfer atau struk resmi bank/minimarket.</p>
+</section>
+<section class="panel">
+<h2>▤ Preview nota</h2>
+<div class="preview"><div class="paper" id="paper">
+<div class="p-brand">KEIL STORE<span>FAST · SAFE · TRUSTED</span></div>
+<div class="dash"></div>
+<div class="p-title">BUKTI PEMBELIAN</div>
+<div class="p-center">Terima kasih telah berbelanja!</div>
+<div class="dash"></div>
+<div class="rowline"><b>Pay To</b><span>:</span><span id="v-payto">KEIL STORE</span></div>
+<div class="rowline"><b>Nama Buyer</b><span>:</span><span id="v-buyer">Nama Buyer</span></div>
+<div class="rowline"><b>Produk</b><span>:</span><span id="v-product">Nama Produk</span></div>
+<div class="rowline total"><b>Nominal</b><span>:</span><span id="v-amount">Rp 25.000</span></div>
+<div class="rowline"><b>Metode Bayar</b><span>:</span><span id="v-method">QRIS</span></div>
+<div class="rowline"><b>Tanggal</b><span>:</span><span id="v-date">-</span></div>
+<div class="rowline"><b>Jam</b><span>:</span><span id="v-time">-</span></div>
+<div class="rowline"><b>No. Transaksi</b><span>:</span><span id="v-trx">KL-000001</span></div>
+<div class="dash"></div>
+<div class="status"><strong id="v-status">MENUNGGU VERIFIKASI</strong><small id="v-status-sub">Status pesanan dari KEIL STORE</small></div>
+<div class="dash"></div>
+<div class="footer">Simpan nota ini sebagai arsip pembelian.<br>Terima kasih sudah menggunakan layanan kami!<br><b>— KEIL STORE —</b></div>
+<div class="stamp">INVOICE TOKO · BUKAN BUKTI TRANSFER BANK</div>
+</div></div>
+</section>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();
+$('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+$('time').value=String(today.getHours()).padStart(2,'0')+':'+String(today.getMinutes()).padStart(2,'0');
+function rupiah(n){return 'Rp '+(Number(n)||0).toLocaleString('id-ID')}
+function val(id){return $(id).value.trim()||'-'}
+function update(){
+ $('v-payto').textContent=val('payto');$('v-buyer').textContent=val('buyer');$('v-product').textContent=val('product');
+ $('v-amount').textContent=rupiah($('amount').value);$('v-method').textContent=val('method');
+ const d=$('date').value;$('v-date').textContent=d?d.split('-').reverse().join('/'):'-';
+ $('v-time').textContent=val('time');$('v-trx').textContent=val('trx');
+ const s=$('status').value;$('v-status').textContent=s.toUpperCase();
+ $('v-status-sub').textContent=s.startsWith('Berhasil')?'Transaksi telah diperiksa oleh penjual':s==='Dibatalkan'?'Pesanan ini dibatalkan':'Pembayaran belum dikonfirmasi';
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));
+$('generate').addEventListener('click',update);
+function drawReceipt(){
+ update();
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');
+ const w=900,pad=65,line=42;let y=75;
+ const fields=[
+ ['Pay To',val('payto')],['Nama Buyer',val('buyer')],['Produk',val('product')],
+ ['Nominal',rupiah($('amount').value)],['Metode Bayar',val('method')],
+ ['Tanggal',$('date').value?$('date').value.split('-').reverse().join('/'):'-'],
+ ['Jam',val('time')],['No. Transaksi',val('trx')]
+ ];
+ ctx.font='28px monospace';
+ const wrap=(text,max)=>{let words=String(text).split(/\s+/),lines=[],cur='';for(const word of words){const test=cur?cur+' '+word:word;if(ctx.measureText(test).width>max&&cur){lines.push(cur);cur=word}else cur=test}if(cur)lines.push(cur);return lines};
+ const rows=fields.map(([a,b])=>[a,wrap(b,490)]);
+ const rowHeights=rows.reduce((sum,r)=>sum+Math.max(1,r[1].length)*line+8,0);
+ const h=720+rowHeights;c.width=w;c.height=h;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#111';ctx.textAlign='center';
+ ctx.font='bold 54px Arial';ctx.fillText('KEIL STORE',w/2,y);y+=43;
+ ctx.font='bold 20px Arial';ctx.fillText('FAST  •  SAFE  •  TRUSTED',w/2,y);y+=45;
+ ctx.setLineDash([12,9]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();ctx.setLineDash([]);y+=55;
+ ctx.font='bold 36px Arial';ctx.fillText('BUKTI PEMBELIAN',w/2,y);y+=38;
+ ctx.font='23px Arial';ctx.fillText('Terima kasih telah berbelanja!',w/2,y);y+=38;
+ ctx.setLineDash([12,9]);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();ctx.setLineDash([]);y+=35;
+ ctx.textAlign='left';ctx.font='bold 27px monospace';
+ rows.forEach(([label,lines])=>{ctx.fillText(label,pad,y);ctx.fillText(':',pad+215,y);ctx.font=label==='Nominal'?'bold 28px monospace':'27px monospace';lines.forEach((ln,i)=>ctx.fillText(ln,pad+245,y+i*line));y+=Math.max(1,lines.length)*line+8;ctx.font='bold 27px monospace'});
+ y+=5;ctx.setLineDash([12,9]);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();ctx.setLineDash([]);y+=45;
+ const status=$('status').value.toUpperCase();ctx.textAlign='center';ctx.font='bold 30px Arial';ctx.fillText(status,w/2,y);y+=35;
+ ctx.font='21px Arial';ctx.fillText(status.startsWith('BERHASIL')?'Transaksi telah diperiksa oleh penjual':status==='DIBATALKAN'?'Pesanan ini dibatalkan':'Pembayaran belum dikonfirmasi',w/2,y);y+=48;
+ ctx.setLineDash([12,9]);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();ctx.setLineDash([]);y+=42;
+ ctx.font='22px Arial';ctx.fillText('Simpan nota ini sebagai arsip pembelian.',w/2,y);y+=35;
+ ctx.font='bold 25px Arial';ctx.fillText('— KEIL STORE —',w/2,y);y+=45;
+ ctx.font='17px Arial';ctx.fillStyle='#555';ctx.fillText('INVOICE TOKO · BUKAN BUKTI TRANSFER BANK',w/2,y);
+ return c;
+}
+$('download').addEventListener('click',()=>{const c=drawReceipt();const a=document.createElement('a');a.download='nota-keil-store.png';a.href=c.toDataURL('image/png');a.click()});
+update();
+</script>
+</body>
+</html>
